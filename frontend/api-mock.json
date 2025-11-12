@@ -1,0 +1,30 @@
+{
+  "id": "riverside",
+  "name": "Riverside Private University",
+  "courses": [
+    {
+      "code": "BTECH",
+      "title": "B.Tech Computer Science",
+      "fee": {
+        "min": 250000,
+        "max": 450000
+      }
+    },
+    {
+      "code": "BBA",
+      "title": "BBA (Management)",
+      "fee": {
+        "min": 90000,
+        "max": 180000
+      }
+    },
+    {
+      "code": "BCA",
+      "title": "BCA (Computing)",
+      "fee": {
+        "min": 80000,
+        "max": 150000
+      }
+    }
+  ]
+}

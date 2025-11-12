@@ -1,0 +1,194 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Riverside Private University — Admissions</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">RU</div>
+        <div>
+          <h1>Riverside Private University</h1>
+          <div class="small">Established 1998 • Accredited • Industry-linked</div>
+        </div>
+      </div>
+      <div>
+        <button class="btn ghost" id="feesBtn">Check Course-wise Fees</button>
+        <button class="btn primary" id="applyBtn">Apply Now</button>
+      </div>
+    </div>
+
+    <p class="lead">Riverside Private University offers industry-focused programs with practical training, campus placements and strong research labs.</p>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>Overview</h3>
+          <p class="small">Urban campus, 6 departments, 3000+ students, research centres and modern labs.</p>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Popular Courses</h3>
+          <div class="course-list" id="coursesList"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Placements</h3>
+          <p class="small">7 out of 10 students receive placement offers within 6 months. Top recruiters: Infosys, Accenture, TCS.</p>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Facilities</h3>
+          <ul class="small">
+            <li>Hostel (separate)</li>
+            <li>Modern labs & workshops</li>
+            <li>Sports complex & auditoriums</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>Request Information</h3>
+          <div id="msgBox"></div>
+          <form id="leadForm">
+            <div class="form-row">
+              <div style="flex:1"><label>Full Name</label><input name="name" required></div>
+              <div style="width:130px"><label>Phone</label><input name="phone" required pattern="[0-9]{10}" maxlength="10"></div>
+            </div>
+            <div class="form-row">
+              <div style="flex:1"><label>Email</label><input name="email" type="email" required></div>
+              <div style="width:140px"><label>State</label><input name="state" required></div>
+            </div>
+            <div class="form-row">
+              <div style="flex:1">
+                <label>Course Interested</label>
+                <select name="course" required id="courseSelect">
+                  <option value="">-- Select --</option>
+                </select>
+              </div>
+              <div style="width:120px">
+                <label>Intake Year</label>
+                <select name="intake" required>
+                  <option>2025</option><option>2026</option><option>2027</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:8px">
+              <label><input type="checkbox" name="consent" required> I consent to be contacted about admissions</label>
+            </div>
+            <div class="cta">
+              <button class="btn primary" type="submit">Submit</button>
+              <button class="btn ghost" type="button" id="downloadBrochure">Download Brochure</button>
+            </div>
+          </form>
+          <div class="footer">
+            <div class="small">Secure & GDPR friendly</div>
+            <div class="small">Need help? +91-99999-99999</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal card" role="dialog" aria-modal="true">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Course-wise Fee Ranges</h3>
+        <button class="btn ghost" id="closeModal">Close</button>
+      </div>
+      <div id="feeContent" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+<script>
+const apiBase = "./api-mock.json"; // local fallback; replace with backend /api when deployed
+const pipedream = "https://eoy80cq41mpk056.m.pipedream.net"; // Replace before submission
+
+async function fetchData(){
+  try{
+    const res = await fetch(apiBase);
+    return res.ok ? res.json() : null;
+  }catch(e){ return null; }
+}
+
+function humanizeCurrency(v){
+  return "₹" + v.toLocaleString();
+}
+
+function renderCourses(data){
+  const list = document.getElementById('coursesList');
+  const select = document.getElementById('courseSelect');
+  list.innerHTML = ""; select.innerHTML = "<option value=''>-- Select --</option>";
+  data.courses.forEach(c=>{
+    const div = document.createElement('div'); div.className = 'course';
+    div.innerHTML = `<div>${c.title}</div><div class="small">${humanizeCurrency(c.fee.min)} - ${humanizeCurrency(c.fee.max)}</div>`;
+    list.appendChild(div);
+    const opt = document.createElement('option'); opt.value=c.code; opt.text=c.title; select.appendChild(opt);
+  });
+}
+
+document.getElementById('feesBtn').addEventListener('click', async ()=>{
+  const modal = document.getElementById('modal');
+  modal.style.display = "flex";
+  const data = await fetchData();
+  const feeDiv = document.getElementById('feeContent');
+  if(!data){ feeDiv.innerHTML = "<div class='error'>Unable to load fees. Try again later.</div>"; return; }
+  feeDiv.innerHTML = data.courses.map(c=>`<div style="padding:8px;border-radius:8px;margin-bottom:6px;background:#fbfdff"><strong>${c.title}</strong><div class="small">Fee range: ${humanizeCurrency(c.fee.min)} - ${humanizeCurrency(c.fee.max)}</div></div>`).join('');
+});
+
+document.getElementById('closeModal').addEventListener('click', ()=> document.getElementById('modal').style.display='none');
+
+document.getElementById('downloadBrochure').addEventListener('click', ()=> {
+  // Trigger a simple brochure download (placeholder PDF)
+  const a = document.createElement('a'); a.href='brochure-ru.pdf'; a.download='Riverside_Brochure.pdf'; document.body.appendChild(a); a.click(); a.remove();
+});
+
+document.getElementById('leadForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const payload = {
+    name: f.get('name'),
+    email: f.get('email'),
+    phone: f.get('phone'),
+    state: f.get('state'),
+    course: f.get('course'),
+    intake: f.get('intake'),
+    consent: f.get('consent') ? true : false,
+    source: 'LP-Riverside'
+  };
+  const msgBox = document.getElementById('msgBox'); msgBox.innerHTML = '';
+  // Client-side posting to pipedream for the assessment. Replace pipedream variable to your endpoint.
+  try{
+    const res = await fetch(pipedream, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    if(res.ok){
+      msgBox.innerHTML = '<div class="success">Thanks — your request was sent. We will contact you shortly.</div>';
+      e.target.reset();
+    } else {
+      throw new Error('Bad response');
+    }
+  }catch(err){
+    // As fallback attempt posting to local backend (if deployed) or show error
+    try{
+      await fetch('/api/leads', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      msgBox.innerHTML = '<div class="success">Saved locally (backend). We will contact you.</div>';
+      e.target.reset();
+    }catch(er){
+      msgBox.innerHTML = '<div class="error">Could not send the form. Please try again later.</div>';
+    }
+  }
+});
+
+(async ()=>{
+  const data = await fetchData();
+  if(data) renderCourses(data);
+})();
+</script>
+</body>
+</html>

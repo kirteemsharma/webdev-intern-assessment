@@ -1,0 +1,30 @@
+{
+  "id": "maplewood",
+  "name": "Maplewood Institute of Technology",
+  "courses": [
+    {
+      "code": "BTECH",
+      "title": "B.Tech Mechanical",
+      "fee": {
+        "min": 220000,
+        "max": 400000
+      }
+    },
+    {
+      "code": "BSC",
+      "title": "BSc Data Science",
+      "fee": {
+        "min": 120000,
+        "max": 240000
+      }
+    },
+    {
+      "code": "MCA",
+      "title": "MCA (IT)",
+      "fee": {
+        "min": 150000,
+        "max": 300000
+      }
+    }
+  ]
+}
